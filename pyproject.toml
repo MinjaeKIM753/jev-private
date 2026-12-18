@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "jev-private"
+version = "0.1.0"
+description = "Keep sensitive prompts on your own model: route each prompt to local, masked cloud, or cloud, with jev-llmcall picking the cloud model."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Minjae Kim" }]
+keywords = ["llm", "router", "privacy", "on-prem", "pii", "korean", "hybrid"]
+dependencies = ["kor-pseudo @ git+https://github.com/MinjaeKIM753/kor-pseudo"]
+
+[project.optional-dependencies]
+jev = ["jev-llmcall @ git+https://github.com/MinjaeKIM753/jev-llmcall"]
+dev = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://github.com/MinjaeKIM753/jev-private"
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
