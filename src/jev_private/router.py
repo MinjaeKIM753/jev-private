@@ -26,6 +26,8 @@ class Policy:
         r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
         r"ghp_[A-Za-z0-9]{36}",               # GitHub token
         r"xox[baprs]-[A-Za-z0-9\-]{10,}",     # Slack token
+        r"AIza[0-9A-Za-z_\-]{35}",            # Google API key
+        r"github_pat_[A-Za-z0-9_]{60,}",      # GitHub fine-grained token
     )
 
 
@@ -39,7 +41,7 @@ class Route:
     """What to send: the original for local and cloud, the tagged text for masked."""
     pseudonymizer: Pseudonymizer | None = None
     cloud_decision: Any = None
-    """The jev-llmcall Decision when Jev picked the cloud model."""
+    """The jev-llmcall Decision when Jev picked the cloud model, or the exception if Jev failed."""
 
     def restore(self, answer: str) -> str:
         return self.pseudonymizer.unmask(answer) if self.pseudonymizer else answer
@@ -116,8 +118,9 @@ class PrivateRouter:
         try:
             d = self.jev.select(prompt, self.cloud_models, **jev_kwargs)
             return d.model_id, d
-        except Exception:  # Jev down or no card: fall back, never block the request
-            return self.cloud_models[0], None
+        except Exception as e:  # Jev down or no card: fall back, never block the request
+            # Keep the error on the route so a bad key doesn't fail silently forever.
+            return self.cloud_models[0], e
 
     # ------------------------------------------------------------------
     def complete(

@@ -74,3 +74,13 @@ def test_complete_calls_the_right_client():
     assert out == "박지훈님께 회신했습니다" and calls[0][0] == "cloud" and "박지훈" not in calls[0][2]
     out, r = R.complete("주민번호 950315-1234567", local, cloud)
     assert out == "로컬 답" and r.lane == "local"
+
+
+def test_jev_error_is_kept_on_the_route():
+    r = PrivateRouter("local", ["a", "b"], jev=FakeJev(fail=True)).route("hello")
+    assert isinstance(r.cloud_decision, Exception)
+
+
+def test_google_key_stays_local():
+    r = PrivateRouter("local", ["a"]).route("키는 AIza" + "x" * 35 + " 입니다")
+    assert r.lane == "local"
