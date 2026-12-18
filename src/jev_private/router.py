@@ -20,6 +20,8 @@ class Policy:
     local_words: tuple[str, ...] = ("대외비", "기밀", "사내 한정", "내부용", "confidential", "internal only", "do not share")
     bulk: int = 8
     """This many personal values in one prompt means a record dump. Keep it local."""
+    english_tags: bool = True
+    """Tag as [NAME_1], [PHONE_1] for the cloud model instead of kor-pseudo's [이름_1], [전화_1]."""
     secret_patterns: tuple[str, ...] = (
         r"sk-[A-Za-z0-9_\-]{20,}",            # OpenAI / Anthropic style keys
         r"AKIA[0-9A-Z]{16}",                  # AWS access key id
@@ -45,6 +47,14 @@ class Route:
 
     def restore(self, answer: str) -> str:
         return self.pseudonymizer.unmask(answer) if self.pseudonymizer else answer
+
+
+_EN = {"이름": "NAME", "전화": "PHONE", "이메일": "EMAIL", "주소": "ADDRESS", "사업자번호": "BIZNO",
+       "주민번호": "RRN", "카드": "CARD", "계좌": "ACCOUNT", "여권": "PASSPORT", "운전면허": "LICENSE"}
+
+
+def _english_tag(kind: str, n: int) -> str:
+    return f"[{_EN.get(kind, kind)}_{n}]"
 
 
 class PrivateRouter:
@@ -86,7 +96,8 @@ class PrivateRouter:
             return Route("local", self.local_model, local_reason, found, prompt)
 
         if any(k in p.mask_kinds for k in found):
-            ps = Pseudonymizer(kinds=p.mask_kinds, known_names=self.known_names)
+            kw = {"tag": _english_tag} if p.english_tags else {}
+            ps = Pseudonymizer(kinds=p.mask_kinds, known_names=self.known_names, **kw)
             masked = ps.mask(prompt)
             model, decision = self._pick_cloud(masked, jev_kwargs)
             tags = ", ".join(f"{k} {n}" for k, n in found.items())

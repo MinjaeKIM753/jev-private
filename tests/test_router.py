@@ -13,8 +13,8 @@ def test_plain_prompt_goes_to_cloud():
 def test_names_and_phones_are_masked_then_restored():
     r = R.route("김민재 고객님(010-1234-5678) 문의 내용을 정중하게 요약해 줘")
     assert r.lane == "masked"
-    assert "김민재" not in r.prompt and "[이름_1]" in r.prompt
-    assert r.restore("[이름_1]님 문의 요약") == "김민재님 문의 요약"
+    assert "김민재" not in r.prompt and "[NAME_1]" in r.prompt
+    assert r.restore("[NAME_1]님 문의 요약") == "김민재님 문의 요약"
 
 
 @pytest.mark.parametrize("text", [
@@ -69,7 +69,7 @@ def test_jev_failure_falls_back():
 def test_complete_calls_the_right_client():
     calls = []
     local = lambda m, p: calls.append(("local", m)) or "로컬 답"
-    cloud = lambda m, p: calls.append(("cloud", m, p)) or "[이름_1]님께 회신했습니다"
+    cloud = lambda m, p: calls.append(("cloud", m, p)) or "[NAME_1]님께 회신했습니다"
     out, r = R.complete("박지훈 님께 회신 메일 써 줘", local, cloud)
     assert out == "박지훈님께 회신했습니다" and calls[0][0] == "cloud" and "박지훈" not in calls[0][2]
     out, r = R.complete("주민번호 950315-1234567", local, cloud)
@@ -84,3 +84,8 @@ def test_jev_error_is_kept_on_the_route():
 def test_google_key_stays_local():
     r = PrivateRouter("local", ["a"]).route("키는 AIza" + "x" * 35 + " 입니다")
     assert r.lane == "local"
+
+
+def test_korean_tags_when_asked():
+    r = PrivateRouter("local", ["a"], Policy(english_tags=False)).route("김민재 고객님 문의")
+    assert "[이름_1]" in r.prompt and r.restore("[이름_1]님") == "김민재님"

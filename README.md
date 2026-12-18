@@ -26,7 +26,7 @@ Teams that run a local model next to a cloud API usually pick one by hand, or se
 | Lane | When | What goes out |
 |---|---|---|
 | `cloud` | nothing found | the prompt as is |
-| `masked` | names, phone numbers, emails, addresses, business registration numbers, IPs | the prompt with tags. The answer comes back with real values |
+| `masked` | names, phone numbers, emails, addresses, business registration numbers, IPs | the prompt with tags like `[NAME_1]`. The answer comes back with real values |
 | `local` | resident registration numbers, card numbers, bank accounts, passports, driver's licenses, an API key or private key, words like "confidential" or "대외비", or 8+ personal values in one prompt | nothing |
 
 ## Strong points, and the limits
@@ -35,7 +35,7 @@ Teams that run a local model next to a cloud API usually pick one by hand, or se
 |---|---|
 | Speed | regex and checksums only, under a millisecond for a normal prompt |
 | Jev | only ever sees the tagged text. If Jev fails, the first cloud id is used and the request still goes |
-| Policy | every list above is a field on `Policy`. Kinds use kor-pseudo's names, so move `전화` (phone) to `local_kinds` to keep phone numbers in-house, or add your own words |
+| Policy | every list above is a field on `Policy`. Tags are English by default; `english_tags=False` keeps kor-pseudo's `[이름_1]` style. Kinds use kor-pseudo's names, so move `전화` (phone) to `local_kinds` to keep phone numbers in-house, or add your own words |
 | Misses | whatever kor-pseudo misses goes to the cloud untagged. A name with no title is the common case today. See its README |
 | Not a DLP | it checks one prompt at a time. Files, images and tool results you add later are not scanned |
 
@@ -58,7 +58,7 @@ router = PrivateRouter(
 # "Summarize the inquiry from customer Kim Minjae (010-1234-5678)"
 r = router.route("김민재 고객님(010-1234-5678) 문의 요약해 줘")
 r.lane        # 'masked'
-r.prompt      # '[이름_1] 고객님([전화_1]) 문의 요약해 줘'  (이름 = name, 전화 = phone)
+r.prompt      # '[NAME_1] 고객님([PHONE_1]) 문의 요약해 줘'
 r.model_id    # Jev's pick among the cloud ids
 
 answer = r.restore(call_cloud(r.model_id, r.prompt))
