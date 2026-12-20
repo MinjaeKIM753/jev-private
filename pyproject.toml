@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "jev-private"
-version = "0.1.0"
+version = "0.1.1"
 description = "Keep sensitive prompts on your own model: route each prompt to local, masked cloud, or cloud, with jev-llmcall picking the cloud model."
 readme = "README.md"
 license = "MIT"
