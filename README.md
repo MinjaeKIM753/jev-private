@@ -33,7 +33,7 @@ from jev_llmcall import Router
 
 router = PrivateRouter(
     local_model="qwen3-32b-local",
-    cloud_models=["claude-sonnet-5-5", "gpt-6.3-astra"],
+    cloud_models=["claude-sonnet-5-6", "gpt-6.3-astra"],
     jev=Router(),          # optional: picks among the cloud models
 )
 

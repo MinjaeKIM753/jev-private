@@ -2,12 +2,12 @@ import pytest
 
 from jev_private import Policy, PrivateRouter
 
-R = PrivateRouter("qwen3-32b-local", ["claude-sonnet-5-5", "gpt-6.1-sol"])
+R = PrivateRouter("qwen3-32b-local", ["claude-sonnet-5-6", "gpt-6.1-sol"])
 
 
 def test_plain_prompt_goes_to_cloud():
     r = R.route("파이썬에서 리스트를 정렬하는 방법 알려줘")
-    assert r.lane == "cloud" and r.model_id == "claude-sonnet-5-5" and r.found == {}
+    assert r.lane == "cloud" and r.model_id == "claude-sonnet-5-6" and r.found == {}
 
 
 def test_names_and_phones_are_masked_then_restored():
