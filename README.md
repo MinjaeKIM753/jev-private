@@ -1,7 +1,7 @@
 # jev-private
 
 <p align="center">
-  <img src="header.png" alt="jev-private" width="640">
+  <img src="header.png" alt="jev-private: decides before any LLM call whether a prompt goes to the cloud as is, goes with personal data masked, or stays on your own model." width="820">
 </p>
 
 <p align="center">
